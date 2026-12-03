@@ -11381,6 +11381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: abff2c65f4077014fb351b5aebaa761e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionSequenceController
+  sequenceType: 1
   currentStep: 0
   handController: {fileID: 2027579907}
 --- !u!4 &1830249862
