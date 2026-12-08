@@ -143,6 +143,22 @@ public class SliderInteractionController : MonoBehaviour
         normalizedValue = Mathf.Clamp01(normalizedValue);
 
         float progress = Mathf.Pow(1f - normalizedValue, sliderResistance);
+
+        if (activeTarget.Source == SliderTarget.TargetSource.MatchTransform)
+        {
+            ApplyReferenceTransform(progress);
+
+            bool referenceReached = IsReferenceTransformReached();
+
+            UpdateTargetReached(referenceReached);
+            return;
+        }
+
+        ApplyNumericTransform(progress);
+    }
+
+    private void ApplyNumericTransform(float progress)
+    {
         float currentValue;
 
         switch (activeTarget.Property)
@@ -156,8 +172,7 @@ public class SliderInteractionController : MonoBehaviour
                 float targetAngle = startingValue + Mathf.DeltaAngle(startingValue, activeTarget.TargetValue);
                 currentValue = Mathf.Lerp(startingValue, targetAngle, progress);
 
-                if (activeTarget.SnappingActive &&
-                    activeTarget.RotationSnapAngle > 0f)
+                if (activeTarget.SnappingActive && activeTarget.RotationSnapAngle > 0f)
                 {
                     float angleFromStart = currentValue - startingValue;
 
@@ -182,19 +197,64 @@ public class SliderInteractionController : MonoBehaviour
             ? Mathf.Abs(Mathf.DeltaAngle(currentValue, activeTarget.TargetValue))
             : Mathf.Abs(currentValue - activeTarget.TargetValue);
 
-        if (difference <= activeTarget.Tolerance)
+        UpdateTargetReached(difference <= activeTarget.Tolerance);
+
+    }
+
+    private void ApplyReferenceTransform(float progress)
+    {
+        Transform reference = activeTarget.ReferenceTransform;
+
+        if (reference == null)
+            return;
+
+        if (activeTarget.UseLocalSpace)
         {
-            if (!IsTargetReached)
-            {
-                IsTargetReached = true;
-                TargetTransformReached?.Invoke();
-            }
+            targetObject.localPosition = Vector3.Lerp(startingPosition, reference.localPosition, progress);
+
+            targetObject.localRotation = Quaternion.Slerp(startingRotation, reference.localRotation, progress);
+
+            targetObject.localScale = Vector3.Lerp(startingScale, reference.localScale, progress);
         }
         else
         {
-            IsTargetReached = false;
+            targetObject.position = Vector3.Lerp(startingWorldPosition, reference.position, progress);
+
+            targetObject.rotation = Quaternion.Slerp(startingWorldRotation, reference.rotation, progress);
+
+            targetObject.localScale = Vector3.Lerp(startingScale, reference.localScale, progress);
         }
     }
+
+    private bool IsReferenceTransformReached()
+    {
+        Transform reference = activeTarget.ReferenceTransform;
+
+        if (reference == null)
+            return false;
+
+        float positionDifference;
+        float rotationDifference;
+        float scaleDifference;
+
+        if (activeTarget.UseLocalSpace)
+        {
+            positionDifference = Vector3.Distance(targetObject.localPosition, reference.localPosition);
+
+            rotationDifference = Quaternion.Angle(targetObject.localRotation, reference.localRotation);
+        }
+        else
+        {
+            positionDifference = Vector3.Distance(targetObject.position, reference.position);
+
+            rotationDifference = Quaternion.Angle(targetObject.rotation, reference.rotation);
+        }
+
+        scaleDifference = Vector3.Distance(targetObject.localScale, reference.localScale);
+
+        return positionDifference <= activeTarget.Tolerance && rotationDifference <= activeTarget.Tolerance && scaleDifference <= activeTarget.Tolerance;
+    }
+
     private void ApplyPosition(float value)
     {
         Vector3 position = activeTarget.UseLocalSpace
@@ -272,6 +332,23 @@ public class SliderInteractionController : MonoBehaviour
 
         targetObject.localScale = scale;
     }
+
+    private void UpdateTargetReached(bool reached)
+    {
+        if (reached)
+        {
+            if (!IsTargetReached)
+            {
+                IsTargetReached = true;
+                TargetTransformReached?.Invoke();
+            }
+        }
+        else
+        {
+            IsTargetReached = false;
+        }
+    }
+
     private void OnDisable()
     {
         ClearTarget();
@@ -296,6 +373,24 @@ public class SliderInteractionController : MonoBehaviour
     {
         if (targetObject == null || activeTarget == null)
             return null;
+
+        if (activeTarget.Source ==
+        SliderTarget.TargetSource.MatchTransform)
+        {
+            DG.Tweening.Sequence sequence = DOTween.Sequence();
+
+            sequence.Join(activeTarget.UseLocalSpace
+                    ? targetObject.DOLocalMove(startingPosition, resetDuration)
+                    : targetObject.DOMove(startingWorldPosition, resetDuration));
+
+            sequence.Join(activeTarget.UseLocalSpace
+                    ? targetObject.DOLocalRotateQuaternion(startingRotation, resetDuration)
+                    : targetObject.DORotateQuaternion(startingWorldRotation, resetDuration));
+
+            sequence.Join(targetObject.DOScale(startingScale, resetDuration));
+
+            return sequence.SetEase(Ease.InOutCirc);
+        }
 
         switch (activeTarget.Property)
         {

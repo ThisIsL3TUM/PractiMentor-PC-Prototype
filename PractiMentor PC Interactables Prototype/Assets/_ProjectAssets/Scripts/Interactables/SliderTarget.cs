@@ -1,4 +1,5 @@
 using UnityEngine;
+using static SliderTarget;
 
 public class SliderTarget : MonoBehaviour
 {
@@ -13,6 +14,13 @@ public class SliderTarget : MonoBehaviour
         Rotation, 
         Scale
     }
+
+    public enum TargetSource
+    {
+        NumericValue,
+        MatchTransform
+    }
+
     public enum Axis
     {
         X, Y, Z
@@ -31,6 +39,9 @@ public class SliderTarget : MonoBehaviour
     //MOVEMENT
     [Header("Transform")]
     [SerializeField] private TransformProperty property = TransformProperty.Rotation;
+    [SerializeField] private TargetSource targetSource = TargetSource.NumericValue;
+    [SerializeField] private Transform referenceTransform;
+
     [SerializeField] private Axis axis = Axis.X;
     [SerializeField] private bool useLocalSpace = true;
     [SerializeField] private float tolerance = 1f;//for scale, this needs to be a lot smaller (e.g. 0.01)
@@ -54,6 +65,8 @@ public class SliderTarget : MonoBehaviour
     [SerializeField] private Socket checkpointSocket;
 
     public SliderRepresentation Representation => representation;
+    public TargetSource Source => targetSource;
+    public Transform ReferenceTransform => referenceTransform;
     public TransformProperty Property => property;
     public Axis TransformAxis => axis;
     public bool UseLocalSpace => useLocalSpace;
@@ -68,4 +81,9 @@ public class SliderTarget : MonoBehaviour
     public CompletionBehavior CompletionMode => completionBehavior;
 
     public Socket CheckpointSocket => checkpointSocket;
+
+    public void SetCheckpointSocket(Socket socket)
+    {
+        checkpointSocket = socket;
+    }
 }
