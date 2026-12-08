@@ -33,7 +33,7 @@ public class InteractionSequenceController : MonoBehaviour
     public Step CurrentStep => currentStep;
     public SequenceType ActiveSequenceType => sequenceType;
 
-    public bool IsInteractionLocked { get; private set; }
+    public bool IsInteractionLocked => coffeeSequence != null && coffeeSequence.IsInteractionLocked;
     public event Action<Step> StepChanged;
     public event Action SequenceCompleted;
 
@@ -41,7 +41,11 @@ public class InteractionSequenceController : MonoBehaviour
     public event Action<float> BrewProgressChanged;
     public event Action BrewCompleted;
 
+    //sequence type
     private CoffeeSequence coffeeSequence;
+    private IndustrialEmbroideryMachineSetUpSequence embroideryMachineSetUpSequence;
+
+    private IInteractionSequence activeSequence;
 
     private void OnEnable()
     {
@@ -50,19 +54,44 @@ public class InteractionSequenceController : MonoBehaviour
 
     private void Awake()
     {
-        if (sequenceType != SequenceType.CoffeeBrewing)
-            return;
+        switch (sequenceType)
+        {
+            case SequenceType.CoffeeBrewing: 
+                
+                coffeeSequence = new CoffeeSequence(this, currentStep);
 
-        coffeeSequence = new CoffeeSequence(this, currentStep);
+                activeSequence = coffeeSequence;
 
-        coffeeSequence.StepChanged += OnCoffeeStepChanged;
-        coffeeSequence.SequenceCompleted += OnCoffeeSequenceCompleted;
+                coffeeSequence.CoffeeStepChanged += OnCoffeeStepChanged;
 
-        coffeeSequence.BrewStarted += () => BrewStarted?.Invoke();
+                coffeeSequence.BrewStarted += () => BrewStarted?.Invoke();
 
-        coffeeSequence.BrewProgressChanged += progress => BrewProgressChanged?.Invoke(progress);
+                coffeeSequence.BrewProgressChanged += progress => BrewProgressChanged?.Invoke(progress);
 
-        coffeeSequence.BrewCompleted += () => BrewCompleted?.Invoke();
+                coffeeSequence.BrewCompleted += () => BrewCompleted?.Invoke();
+
+                break;
+
+            case SequenceType.IndustrialEmbroideryMachineSetUp:
+
+                embroideryMachineSetUpSequence = new IndustrialEmbroideryMachineSetUpSequence();
+
+                activeSequence = embroideryMachineSetUpSequence;
+
+                break;
+
+            case SequenceType.Sandbox:
+
+                activeSequence = null;
+                break;
+        }
+
+        if (activeSequence != null)
+        {
+            activeSequence.StepChanged += OnSequenceStepChanged;
+
+            activeSequence.SequenceCompleted += OnSequenceCompleted;
+        }
     }
 
     private void Start()
@@ -97,25 +126,23 @@ public class InteractionSequenceController : MonoBehaviour
 
     private void OnInteractionCompleted(InteractionCompletedEvent interactionEvent)
     {
-        switch (sequenceType)
-        {
-            case SequenceType.CoffeeBrewing:
-                coffeeSequence?.HandleInteraction(interactionEvent); 
-                break;
-
-            case SequenceType.IndustrialEmbroideryMachineSetUp:
-                HandleEmbroideryInteraction(interactionEvent);
-                break;
-
-            case SequenceType.Sandbox:
-                break;
-        }
+        activeSequence?.HandleInteraction(interactionEvent);
     }
 
     private void OnCoffeeStepChanged(Step nextStep)
     {
         currentStep = nextStep;
         StepChanged?.Invoke(nextStep);
+    }
+
+    private void OnSequenceStepChanged(string stepId)
+    {
+        Debug.Log($"Active sequence advanced to: {stepId}", this);
+    }
+
+    private void OnSequenceCompleted()
+    {
+        SequenceCompleted?.Invoke();
     }
 
     private void OnCoffeeSequenceCompleted()
@@ -155,12 +182,23 @@ public class InteractionSequenceController : MonoBehaviour
         return false;
     }
 
+    public bool CanStartSingleObjectInteraction(GameObject primaryObject)
+    {
+        return activeSequence != null && activeSequence.CanStartSingleObjectInteraction(primaryObject);
+    }
+
     private void OnDestroy()
     {
-        if (coffeeSequence == null)
-            return;
+        if (activeSequence != null)
+        {
+            activeSequence.StepChanged -= OnSequenceStepChanged;
 
-        coffeeSequence.StepChanged -= OnCoffeeStepChanged;
-        coffeeSequence.SequenceCompleted -= OnCoffeeSequenceCompleted;
+            activeSequence.SequenceCompleted -= OnSequenceCompleted;
+        }
+
+        if (coffeeSequence != null)
+        {
+            coffeeSequence.CoffeeStepChanged -= OnCoffeeStepChanged;
+        }
     }
 }

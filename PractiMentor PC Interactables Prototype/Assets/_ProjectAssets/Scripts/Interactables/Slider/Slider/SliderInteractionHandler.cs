@@ -80,11 +80,14 @@ public class SliderInteractionHandler : MonoBehaviour
 
         bool validSequencePair = sequenceController != null && rightHeld && leftHeld && sequenceController.CanStartInteraction(handController.HeldRight, handController.HeldLeft);
 
-        bool canUseSlider = isDrinkStep
-            ? hasValidDrinkMug && CanInteract(handController.HeldRight)
-            : sequenceController != null && handController.HeldRight != null &&
-            handController.HeldLeft != null && CanInteract(handController.HeldRight) &&
-            CanInteract(handController.HeldLeft) && rightSliderTarget != null && sequenceController.CanStartInteraction(handController.HeldRight, handController.HeldLeft);
+
+        bool validSingleObjectSequence = sequenceController != null && rightHeld && rightSliderTarget != null && rightCanInteract && sequenceController.CanStartSingleObjectInteraction(handController.HeldRight);
+
+        bool canUseSlider = isDrinkStep ? hasValidDrinkMug && rightCanInteract
+            : validSingleObjectSequence ||
+          (
+              validSequencePair && rightSliderTarget != null && rightCanInteract && leftCanInteract
+          );
 
         if (!canUseSlider)
         {

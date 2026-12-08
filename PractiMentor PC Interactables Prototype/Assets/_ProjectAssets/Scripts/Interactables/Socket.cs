@@ -18,6 +18,7 @@ public class Socket : MonoBehaviour
     [SerializeField] private SocketStateType socketBehaviour = SocketStateType.Free;
     [SerializeField] private Transform placementPoint;
     [SerializeField] private Transform finalRotationPoint;
+    [SerializeField] private string socketId;
 
     [Header("Compatibility")]
     [SerializeField] private CoffeeToolType[] acceptedToolTypes;
@@ -25,6 +26,8 @@ public class Socket : MonoBehaviour
 
     public Transform PlacementPoint => placementPoint;
     public Transform FinalRotationPoint => finalRotationPoint;
+
+    public string SocketId => socketId;
 
     private GameObject occupiedObject;
     public bool CanAccept(GameObject item)

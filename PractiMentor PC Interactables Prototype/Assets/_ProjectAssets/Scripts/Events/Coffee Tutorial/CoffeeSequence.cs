@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 using static InteractionSequenceController;
 
-public sealed class CoffeeSequence
+public sealed class CoffeeSequence : IInteractionSequence
 {
     private readonly MonoBehaviour coroutineHost;
 
@@ -12,13 +12,18 @@ public sealed class CoffeeSequence
 
     public bool IsInteractionLocked {  get; private set; }
 
-    public event Action<InteractionSequenceController.Step> StepChanged;
+    public event Action<InteractionSequenceController.Step> CoffeeStepChanged;
 
+    public event Action<string> StepChanged;
     public event Action SequenceCompleted;
 
     public event Action BrewStarted;
     public event Action<float> BrewProgressChanged;
     public event Action BrewCompleted;
+
+    public string CurrentStepId => currentStep.ToString();
+
+    public bool IsComplete => currentStep == InteractionSequenceController.Step.Complete;
 
     public CoffeeSequence(MonoBehaviour coroutineHost, InteractionSequenceController.Step startingStep)
     {
@@ -42,6 +47,11 @@ public sealed class CoffeeSequence
             return false;
 
         return IsValidForCurrentStep(primaryTool.ToolType, secondaryTool.ToolType);
+    }
+
+    public bool CanStartSingleObjectInteraction(GameObject primaryObject)
+    {
+        return false;
     }
 
     public void HandleInteraction(InteractionCompletedEvent interactionEvent)
@@ -236,7 +246,8 @@ public sealed class CoffeeSequence
     private void SetStep(InteractionSequenceController.Step nextStep)
     {
         currentStep = nextStep;
-        StepChanged?.Invoke(currentStep);
+        CoffeeStepChanged?.Invoke(currentStep);
+        StepChanged?.Invoke(currentStep.ToString());
 
         Debug.Log($"Sequence advanced to: {currentStep}");
     }

@@ -50,6 +50,9 @@ public class SliderTarget : MonoBehaviour
     [Header("Completion")]
     [SerializeField] private CompletionBehavior completionBehavior = CompletionBehavior.ReturnToHand;
 
+    [Header("Sequence Checkpoint")]
+    [SerializeField] private Socket checkpointSocket;
+
     public SliderRepresentation Representation => representation;
     public TransformProperty Property => property;
     public Axis TransformAxis => axis;
@@ -63,4 +66,6 @@ public class SliderTarget : MonoBehaviour
         ? sliderAnchor
         : transform;
     public CompletionBehavior CompletionMode => completionBehavior;
+
+    public Socket CheckpointSocket => checkpointSocket;
 }
