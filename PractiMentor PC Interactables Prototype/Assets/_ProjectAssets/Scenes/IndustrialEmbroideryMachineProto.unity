@@ -48137,7 +48137,7 @@ MonoBehaviour:
   representation: 0
   property: 0
   targetSource: 1
-  referenceTransform: {fileID: 1785608362}
+  referenceTransform: {fileID: 1002612079}
   axis: 0
   useLocalSpace: 0
   tolerance: 1
@@ -48148,6 +48148,10 @@ MonoBehaviour:
   sliderAnchor: {fileID: 0}
   completionBehavior: 1
   checkpointSocket: {fileID: 1787308144}
+  referenceChannels: 1
+  positionTolerance: 0.01
+  rotationTolerance: 1
+  scaleTolerance: 0.01
 --- !u!1 &1045299233
 GameObject:
   m_ObjectHideFlags: 0

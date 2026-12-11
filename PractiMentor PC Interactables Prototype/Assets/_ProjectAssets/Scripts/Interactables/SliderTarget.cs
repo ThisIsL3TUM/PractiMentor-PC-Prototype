@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using static SliderTarget;
 
@@ -32,6 +33,15 @@ public class SliderTarget : MonoBehaviour
         LeaveAtSliderPosition
     }
 
+    [Flags]
+    public enum ReferenceChannels
+    {
+        None,
+        Position,
+        Rotation,
+        Scale
+    }
+
     //SLIDER DIMENSION
     [Header("Slider Dimension")]
     [SerializeField] SliderRepresentation representation = SliderRepresentation._2D;
@@ -64,6 +74,16 @@ public class SliderTarget : MonoBehaviour
     [Header("Sequence Checkpoint")]
     [SerializeField] private Socket checkpointSocket;
 
+    [Header("Transform Reference")]
+    [SerializeField] private ReferenceChannels referenceChannels = ReferenceChannels.None;
+
+    [Header("Reference Transform Tolerances")]
+    [SerializeField, Min(0f)] private float positionTolerance = 0.01f;
+
+    [SerializeField, Min(0f)] private float rotationTolerance = 1f;
+
+    [SerializeField, Min(0f)] private float scaleTolerance = 0.01f;
+
     public SliderRepresentation Representation => representation;
     public TargetSource Source => targetSource;
     public Transform ReferenceTransform => referenceTransform;
@@ -86,4 +106,15 @@ public class SliderTarget : MonoBehaviour
     {
         checkpointSocket = socket;
     }
+
+    public bool MatchesPosition => referenceChannels.HasFlag(ReferenceChannels.Position);
+
+    public bool MatchesRotation => referenceChannels.HasFlag(ReferenceChannels.Rotation);
+
+    public bool MatchesScale => referenceChannels.HasFlag(ReferenceChannels.Scale);
+
+    public float PositionTolerance => positionTolerance;
+    public float RotationTolerance => rotationTolerance;
+    public float ScaleTolerance => scaleTolerance;
+
 }

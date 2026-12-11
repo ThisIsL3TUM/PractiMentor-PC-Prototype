@@ -38,6 +38,11 @@ public class SliderInteractionController : MonoBehaviour
             return;
         }
 
+        if (target.Source == SliderTarget.TargetSource.MatchTransform && target.ReferenceTransform == null)
+        {
+            Debug.LogError($"{name}: MatchTransform target has no reference transform.", target);
+        }
+
         SliderInputBase selectedInput = GetInput(target.Representation);
 
         if (selectedInput == null)
@@ -210,19 +215,37 @@ public class SliderInteractionController : MonoBehaviour
 
         if (activeTarget.UseLocalSpace)
         {
-            targetObject.localPosition = Vector3.Lerp(startingPosition, reference.localPosition, progress);
+            if (activeTarget.MatchesPosition)
+            {
+                targetObject.localPosition = Vector3.Lerp(startingPosition, reference.localPosition, progress);
+            }
 
-            targetObject.localRotation = Quaternion.Slerp(startingRotation, reference.localRotation, progress);
+            if (activeTarget.MatchesRotation)
+            {
+                targetObject.localRotation = Quaternion.Slerp(startingRotation, reference.localRotation, progress);
+            }
 
-            targetObject.localScale = Vector3.Lerp(startingScale, reference.localScale, progress);
+            if (activeTarget.MatchesScale)
+            {
+                targetObject.localScale = Vector3.Lerp(startingScale, reference.localScale, progress);
+            }
         }
         else
         {
-            targetObject.position = Vector3.Lerp(startingWorldPosition, reference.position, progress);
+            if (activeTarget.MatchesPosition)
+            {
+                targetObject.position = Vector3.Lerp(startingWorldPosition, reference.position, progress);
+            }
 
-            targetObject.rotation = Quaternion.Slerp(startingWorldRotation, reference.rotation, progress);
+            if (activeTarget.MatchesRotation)
+            {
+                targetObject.rotation = Quaternion.Slerp(startingWorldRotation, reference.rotation, progress);
+            }
 
-            targetObject.localScale = Vector3.Lerp(startingScale, reference.localScale, progress);
+            if (activeTarget.MatchesScale)
+            {
+                targetObject.localScale = Vector3.Lerp(startingScale, reference.localScale, progress);
+            }
         }
     }
 
@@ -233,26 +256,35 @@ public class SliderInteractionController : MonoBehaviour
         if (reference == null)
             return false;
 
-        float positionDifference;
-        float rotationDifference;
-        float scaleDifference;
-
-        if (activeTarget.UseLocalSpace)
+        if (activeTarget.MatchesPosition)
         {
-            positionDifference = Vector3.Distance(targetObject.localPosition, reference.localPosition);
+            float positionDifference = activeTarget.UseLocalSpace
+            ? Vector3.Distance(targetObject.localPosition, reference.localPosition)
+            : Vector3.Distance(targetObject.position, reference.position);
 
-            rotationDifference = Quaternion.Angle(targetObject.localRotation, reference.localRotation);
-        }
-        else
-        {
-            positionDifference = Vector3.Distance(targetObject.position, reference.position);
-
-            rotationDifference = Quaternion.Angle(targetObject.rotation, reference.rotation);
+            if (positionDifference > activeTarget.PositionTolerance)
+                return false;
         }
 
-        scaleDifference = Vector3.Distance(targetObject.localScale, reference.localScale);
+        if (activeTarget.MatchesRotation)
+        {
+            float rotationDifference = activeTarget.UseLocalSpace
+            ? Quaternion.Angle(targetObject.localRotation, reference.localRotation)
+            : Quaternion.Angle(targetObject.rotation, reference.rotation);
 
-        return positionDifference <= activeTarget.Tolerance && rotationDifference <= activeTarget.Tolerance && scaleDifference <= activeTarget.Tolerance;
+            if (rotationDifference > activeTarget.RotationTolerance)
+                return false;
+        }
+
+        if (activeTarget.MatchesScale)
+        {
+            float scaleDifference = Vector3.Distance(targetObject.localScale, reference.localScale);
+
+            if (scaleDifference > activeTarget.ScaleTolerance)
+                return false;
+        }
+
+        return true;
     }
 
     private void ApplyPosition(float value)
