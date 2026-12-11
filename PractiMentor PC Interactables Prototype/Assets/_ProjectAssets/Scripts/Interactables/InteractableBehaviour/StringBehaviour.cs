@@ -31,6 +31,8 @@ public class StringBehaviour : MonoBehaviour
     private bool isBeingPlaced;
     private bool isConnectedToSocket;
 
+    private bool keepLineVisible;
+
     private Socket connectedSocket;
 
     private readonly List<Vector3> checkpointPositions = new List<Vector3>();
@@ -38,7 +40,11 @@ public class StringBehaviour : MonoBehaviour
     public void PlaceAtCheckpoint(Transform checkpoint)
     {
         if (checkpoint == null)
+        {
+            keepLineVisible = true;
+            UpdateStringLine();
             return;
+        }
 
         Vector3 checkpointPosition = checkpoint.position;
 
@@ -52,6 +58,9 @@ public class StringBehaviour : MonoBehaviour
 
         isBeingPlaced = false;
         isConnectedToSocket = false;
+        keepLineVisible = true;
+
+        UpdateStringLine();
     }
 
     private void Awake()
@@ -75,10 +84,12 @@ public class StringBehaviour : MonoBehaviour
 
         bool stringIsHeld = handController.HeldRight == stringEdge || handController.HeldLeft == stringEdge;
 
+        bool shouldRender = showLineWhenNotHeld || stringIsHeld || isBeingPlaced || IsPlaced || keepLineVisible;
+
         lineRenderer.enabled = showLineWhenNotHeld || stringIsHeld || isBeingPlaced || IsPlaced;
 
-        if (!lineRenderer.enabled)
-            return;
+        if (lineRenderer.enabled != shouldRender)
+            lineRenderer.enabled = shouldRender;
 
         UpdateStringLine();
     }
@@ -104,7 +115,11 @@ public class StringBehaviour : MonoBehaviour
             if (interactionEvent.PrimaryObject != stringEdge)
                 return;
 
+            keepLineVisible = true;
+
             PlaceAtCheckpoint(currentCheckpoint);
+            UpdateStringLine();
+
             return;
         }
 
@@ -138,6 +153,7 @@ public class StringBehaviour : MonoBehaviour
 
             state = StringState.Connected;
             isConnectedToSocket = true;
+            keepLineVisible = true;
         }
     }
 
@@ -212,8 +228,13 @@ public class StringBehaviour : MonoBehaviour
     {
         checkpointPositions.Clear();
         currentCheckpoint = null;
+
         state = StringState.Held;
         isBeingPlaced = false;
         isConnectedToSocket = false;
+        keepLineVisible = false;
+
+        if (lineRenderer != null)
+            lineRenderer.enabled = false;
     }
 }

@@ -91,6 +91,8 @@ public class SliderInteractionHandler : MonoBehaviour
 
         if (!canUseSlider)
         {
+            handController?.SetHeldObjectUpdateSuppressed(false);
+
             sliderCompleted = false;
             sliderReady = false;
 
@@ -312,6 +314,8 @@ public class SliderInteractionHandler : MonoBehaviour
             handController.DetachHeldObject(HandController.Hand.Right);
             handController.DetachHeldObject(HandController.Hand.Left);
 
+            handController.SetHeldObjectUpdateSuppressed(false);
+
             sliderController?.ClearTarget();
             sliderController?.ResetTimedProgress();
             sliderController?.SetVisible(false);
@@ -330,6 +334,8 @@ public class SliderInteractionHandler : MonoBehaviour
     }
     private void MoveHeldObjectsToSliderHands(SliderTarget sliderTarget)
     {
+        handController.SetHeldObjectUpdateSuppressed(true);
+
         rightReturnTransform = GetManipulatedTransform(HandController.Hand.Right);
 
         leftReturnTransform = GetManipulatedTransform(HandController.Hand.Left);
