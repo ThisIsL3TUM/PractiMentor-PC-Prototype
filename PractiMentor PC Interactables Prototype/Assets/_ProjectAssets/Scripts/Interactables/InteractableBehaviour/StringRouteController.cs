@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class StringRouteController : MonoBehaviour
@@ -6,6 +7,7 @@ public class StringRouteController : MonoBehaviour
     [Header("References")]
     [SerializeField] private StringBehaviour stringBehaviour;
     [SerializeField] private HandController handController;
+    [SerializeField] private SliderTarget stringSliderTarget;
 
     [Header("Required Order")]
     [SerializeField] private StringCheckpoint[] checkpoints;
@@ -69,8 +71,42 @@ public class StringRouteController : MonoBehaviour
         currentStep++;
 
         Debug.Log($"string checkpoint completed: {checkpoint.name}");
+
+        StartCoroutine(PrepareNextSliderTarget());
     }
 
+    private IEnumerator PrepareNextSliderTarget()
+    {
+        yield return null;
+
+        StringCheckpoint nextCheckpoint = CurrentCheckpoint;
+
+        if (nextCheckpoint == null)
+        {
+            Debug.Log("all string checkpoints completed");
+            yield break;
+        }
+
+        if (stringSliderTarget == null)
+        {
+            Debug.LogWarning("StringRouteController has no SliderTarget", this);
+
+            yield break;
+        }
+
+        if (nextCheckpoint.CheckpointSocket == null)
+        {
+            Debug.LogWarning($"checkpoint {nextCheckpoint.name} has no socket assigned.", nextCheckpoint);
+
+            yield break;
+        }
+
+        stringSliderTarget.SetReferenceTarget(nextCheckpoint.PlacementPoint);
+
+        stringSliderTarget.SetCheckpointSocket(nextCheckpoint.CheckpointSocket);
+
+        Debug.Log($"next string slider target prepared: " + $"{nextCheckpoint.name}");
+    }
     public void ResetRoute()
     {
         currentStep = 0;

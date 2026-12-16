@@ -16846,6 +16846,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 375274994}
+  checkpointSocket: {fileID: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -22800,6 +22801,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1970589863}
+  checkpointSocket: {fileID: 0}
 --- !u!1 &464846654
 GameObject:
   m_ObjectHideFlags: 0
@@ -28224,6 +28226,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 954569158}
+  checkpointSocket: {fileID: 595717463}
 --- !u!114 &595717463 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
@@ -43822,6 +43825,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1916360042}
+  checkpointSocket: {fileID: 0}
 --- !u!1 &998476379
 GameObject:
   m_ObjectHideFlags: 0
@@ -48173,10 +48177,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringRouteController
   stringBehaviour: {fileID: 1091248188}
-  sliderController: {fileID: 1135071518}
-  stringSliderTarget: {fileID: 1038905388}
-  finalSocket: {fileID: 595717463}
   handController: {fileID: 2027579907}
+  stringSliderTarget: {fileID: 1038905388}
   checkpoints:
   - {fileID: 1787308143}
   - {fileID: 595717462}
@@ -59167,6 +59169,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1348443679}
+  checkpointSocket: {fileID: 0}
 --- !u!43 &1330186321
 Mesh:
   m_ObjectHideFlags: 0
@@ -72777,6 +72780,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1002612079}
+  checkpointSocket: {fileID: 1787308144}
 --- !u!114 &1787308144 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
@@ -87521,7 +87525,6 @@ MonoBehaviour:
   handController: {fileID: 2027579907}
   sequenceController: {fileID: 675101043}
   drinkMug: {fileID: 0}
-  stringRouteController: {fileID: 1038905389}
   socketHandler: {fileID: 2027579909}
 --- !u!114 &2027579909
 MonoBehaviour:
@@ -88741,6 +88744,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 554676527}
+  checkpointSocket: {fileID: 0}
 --- !u!1 &2143557125
 GameObject:
   m_ObjectHideFlags: 0
