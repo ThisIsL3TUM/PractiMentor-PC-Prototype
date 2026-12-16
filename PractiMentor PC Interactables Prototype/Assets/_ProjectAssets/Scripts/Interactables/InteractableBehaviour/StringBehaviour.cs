@@ -27,6 +27,7 @@ public class StringBehaviour : MonoBehaviour
     [SerializeField] private Transform currentCheckpoint;
 
     public bool IsPlaced => state == StringState.AtCheckpoint || state == StringState.Connected;
+    public GameObject StringEdge => stringEdge;
 
     private bool isBeingPlaced;
     private bool isConnectedToSocket;

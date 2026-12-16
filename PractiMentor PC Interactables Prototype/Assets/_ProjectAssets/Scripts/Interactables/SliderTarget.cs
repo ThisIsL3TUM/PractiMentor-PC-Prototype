@@ -107,6 +107,14 @@ public class SliderTarget : MonoBehaviour
         checkpointSocket = socket;
     }
 
+    public void SetReferenceTarget(Transform target)
+    {
+        referenceTransform = target;
+        targetSource = TargetSource.MatchTransform;
+        referenceChannels = ReferenceChannels.Position;
+        useLocalSpace = false;
+    }
+
     public bool MatchesPosition => referenceChannels.HasFlag(ReferenceChannels.Position);
 
     public bool MatchesRotation => referenceChannels.HasFlag(ReferenceChannels.Rotation);
