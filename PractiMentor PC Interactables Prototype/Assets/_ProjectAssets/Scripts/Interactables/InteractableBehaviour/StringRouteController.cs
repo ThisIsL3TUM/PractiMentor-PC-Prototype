@@ -14,11 +14,6 @@ public class StringRouteController : MonoBehaviour
 
     private int currentStep;
 
-    private bool routeInProgress;
-    private bool sliderActionActive;
-
-    public bool IsRouteInProgress => routeInProgress;
-
     public StringCheckpoint CurrentCheckpoint => currentStep < checkpoints.Length 
         ? checkpoints[currentStep] 
         : null;
@@ -111,6 +106,19 @@ public class StringRouteController : MonoBehaviour
     {
         currentStep = 0;
         stringBehaviour.ClearCheckpointTrail();
+
+        if (stringSliderTarget == null ||
+        checkpoints == null ||
+        checkpoints.Length == 0)
+        {
+            return;
+        }
+
+        StringCheckpoint firstCheckpoint = checkpoints[0];
+
+        stringSliderTarget.SetReferenceTarget(firstCheckpoint.PlacementPoint);
+
+        stringSliderTarget.SetCheckpointSocket(firstCheckpoint.CheckpointSocket);
     }
 
 }

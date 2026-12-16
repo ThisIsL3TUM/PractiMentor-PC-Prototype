@@ -87,10 +87,7 @@ public class StringBehaviour : MonoBehaviour
 
         bool shouldRender = showLineWhenNotHeld || stringIsHeld || isBeingPlaced || IsPlaced || keepLineVisible;
 
-        lineRenderer.enabled = showLineWhenNotHeld || stringIsHeld || isBeingPlaced || IsPlaced;
-
-        if (lineRenderer.enabled != shouldRender)
-            lineRenderer.enabled = shouldRender;
+        lineRenderer.enabled = shouldRender;
 
         UpdateStringLine();
     }
@@ -111,18 +108,7 @@ public class StringBehaviour : MonoBehaviour
     {
         Debug.Log($"String received event: {interactionEvent.Type}, " + $"primary: {interactionEvent.PrimaryObject?.name}, " + $"secondary: {interactionEvent.SecondaryObject?.name}", this);
 
-        if (interactionEvent.Type == InteractionType.SliderCompleted)
-        {
-            if (interactionEvent.PrimaryObject != stringEdge)
-                return;
-
-            keepLineVisible = true;
-
-            PlaceAtCheckpoint(currentCheckpoint);
-            UpdateStringLine();
-
-            return;
-        }
+        
 
         if (interactionEvent.Type != InteractionType.ObjectPlaced)
             return;
