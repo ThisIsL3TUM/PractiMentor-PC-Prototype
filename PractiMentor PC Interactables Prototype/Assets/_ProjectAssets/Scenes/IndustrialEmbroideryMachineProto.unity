@@ -16721,6 +16721,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1242293118}
     m_Modifications:
     - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+      propertyPath: socketId
+      value: Part5_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
       propertyPath: placementPoint
       value: 
       objectReference: {fileID: 375274994}
@@ -16846,7 +16850,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 375274994}
-  checkpointSocket: {fileID: 0}
+  checkpointSocket: {fileID: 325011859}
+--- !u!114 &325011859 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+  m_PrefabInstance: {fileID: 325011855}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325011856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c5e2b60e96ab34ebc9d269ecbcea95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Socket
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -22676,6 +22691,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1242293118}
     m_Modifications:
     - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+      propertyPath: socketId
+      value: Part7_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
       propertyPath: placementPoint
       value: 
       objectReference: {fileID: 1970589863}
@@ -22801,7 +22820,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1970589863}
-  checkpointSocket: {fileID: 0}
+  checkpointSocket: {fileID: 463627267}
+--- !u!114 &463627267 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+  m_PrefabInstance: {fileID: 463627263}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 463627264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c5e2b60e96ab34ebc9d269ecbcea95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Socket
 --- !u!1 &464846654
 GameObject:
   m_ObjectHideFlags: 0
@@ -43700,6 +43730,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1242293118}
     m_Modifications:
     - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+      propertyPath: socketId
+      value: Part6_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
       propertyPath: placementPoint
       value: 
       objectReference: {fileID: 1916360042}
@@ -43825,7 +43859,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1916360042}
-  checkpointSocket: {fileID: 0}
+  checkpointSocket: {fileID: 993328363}
+--- !u!114 &993328363 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+  m_PrefabInstance: {fileID: 993328359}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 993328360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c5e2b60e96ab34ebc9d269ecbcea95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Socket
 --- !u!1 &998476379
 GameObject:
   m_ObjectHideFlags: 0
@@ -48182,6 +48227,11 @@ MonoBehaviour:
   checkpoints:
   - {fileID: 1787308143}
   - {fileID: 595717462}
+  - {fileID: 1314226542}
+  - {fileID: 2101471597}
+  - {fileID: 325011858}
+  - {fileID: 993328362}
+  - {fileID: 463627266}
 --- !u!1 &1045299233
 GameObject:
   m_ObjectHideFlags: 0
@@ -59044,6 +59094,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1242293118}
     m_Modifications:
     - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+      propertyPath: socketId
+      value: Part3_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
       propertyPath: placementPoint
       value: 
       objectReference: {fileID: 1348443679}
@@ -59169,7 +59223,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 1348443679}
-  checkpointSocket: {fileID: 0}
+  checkpointSocket: {fileID: 1314226543}
+--- !u!114 &1314226543 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+  m_PrefabInstance: {fileID: 1314226539}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1314226541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c5e2b60e96ab34ebc9d269ecbcea95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Socket
 --- !u!43 &1330186321
 Mesh:
   m_ObjectHideFlags: 0
@@ -88619,6 +88684,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1242293118}
     m_Modifications:
     - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+      propertyPath: socketId
+      value: Part4_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
       propertyPath: placementPoint
       value: 
       objectReference: {fileID: 554676527}
@@ -88744,7 +88813,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StringCheckpoint
   placementPoint: {fileID: 554676527}
-  checkpointSocket: {fileID: 0}
+  checkpointSocket: {fileID: 2101471598}
+--- !u!114 &2101471598 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 472445179717426665, guid: 1686c36fb572c6d4faa19902b314026d, type: 3}
+  m_PrefabInstance: {fileID: 2101471594}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101471595}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7c5e2b60e96ab34ebc9d269ecbcea95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Socket
 --- !u!1 &2143557125
 GameObject:
   m_ObjectHideFlags: 0

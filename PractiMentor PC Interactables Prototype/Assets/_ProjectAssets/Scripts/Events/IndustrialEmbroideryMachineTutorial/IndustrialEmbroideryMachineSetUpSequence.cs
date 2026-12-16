@@ -7,6 +7,11 @@ public sealed class IndustrialEmbroideryMachineSetUpSequence : IInteractionSeque
     {
         PutInTopKnob,
         PutInBottomKnob,
+        PutInPart3,
+        PutInPart4,
+        PutInPart5,
+        PutInPart6,
+        PutInPart7,
         Complete
     }
 
@@ -96,11 +101,19 @@ public sealed class IndustrialEmbroideryMachineSetUpSequence : IInteractionSeque
         string expectedSocketId =
         currentStep switch
         {
-            Step.PutInTopKnob =>
-                "TopKnob1",
+            Step.PutInTopKnob => "TopKnob1",
 
-            Step.PutInBottomKnob =>
-                "BottomKnob1",
+            Step.PutInBottomKnob => "BottomKnob1",
+
+            Step.PutInPart3 => "Part3_1",
+
+            Step.PutInPart4 => "Part4_1",
+            
+            Step.PutInPart5 => "Part5_1",
+
+            Step.PutInPart6 => "Part6_1",
+
+            Step.PutInPart7 => "Part7_1",
 
             _ => null
         };
@@ -134,6 +147,26 @@ public sealed class IndustrialEmbroideryMachineSetUpSequence : IInteractionSeque
                 break;
 
             case Step.PutInBottomKnob:
+                SetStep(Step.PutInPart3);
+                break;
+
+            case Step.PutInPart3:
+                SetStep(Step.PutInPart4);
+                break;
+
+            case Step.PutInPart4:
+                SetStep(Step.PutInPart5);
+                break;
+
+            case Step.PutInPart5:
+                SetStep(Step.PutInPart6);
+                break;
+
+            case Step.PutInPart6:
+                SetStep(Step.PutInPart7);
+                break;
+
+            case Step.PutInPart7:
                 SetStep(Step.Complete);
                 SequenceCompleted?.Invoke();
                 break;
