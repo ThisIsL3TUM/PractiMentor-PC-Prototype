@@ -115,6 +115,15 @@ public class SliderTarget : MonoBehaviour
         useLocalSpace = false;
     }
 
+    public void ConfigureReferenceTarget(Transform target, ReferenceChannels channels, CompletionBehavior completion)
+    {
+        referenceTransform = target;
+        targetSource = TargetSource.MatchTransform;
+        referenceChannels = channels;
+        completionBehavior = completion;
+        useLocalSpace = false;
+    }
+
     public bool MatchesPosition => referenceChannels.HasFlag(ReferenceChannels.Position);
 
     public bool MatchesRotation => referenceChannels.HasFlag(ReferenceChannels.Rotation);

@@ -12,6 +12,7 @@ public sealed class IndustrialEmbroideryMachineSetUpSequence : IInteractionSeque
         PutInPart5,
         PutInPart6,
         PutInPart7,
+        PutInNeedle,
         Complete
     }
 
@@ -115,6 +116,8 @@ public sealed class IndustrialEmbroideryMachineSetUpSequence : IInteractionSeque
 
             Step.PutInPart7 => "Part7_1",
 
+            Step.PutInNeedle => "Needle_1",
+
             _ => null
         };
 
@@ -167,6 +170,10 @@ public sealed class IndustrialEmbroideryMachineSetUpSequence : IInteractionSeque
                 break;
 
             case Step.PutInPart7:
+                SetStep(Step.PutInNeedle);
+                break;
+
+            case Step.PutInNeedle:
                 SetStep(Step.Complete);
                 SequenceCompleted?.Invoke();
                 break;
