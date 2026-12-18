@@ -27,6 +27,8 @@ public class SliderInteractionHandler : MonoBehaviour
     private bool restoringBetweenSliderActions;
     private bool completingSliderAction;
 
+    private SliderActionSequence activeSliderSequence;
+    private SliderTarget activeSliderTarget;
 
     private Transform rightReturnTransform;
     private Transform leftReturnTransform;
@@ -64,7 +66,7 @@ public class SliderInteractionHandler : MonoBehaviour
             return;
         }
 
-        SliderTarget rightSliderTarget = GetSliderTarget(handController.HeldRight);
+        SliderTarget rightSliderTarget = GetInteractionTarget(handController.HeldRight);
 
         bool isDrinkStep = sequenceController != null && sequenceController.CurrentStep == InteractionSequenceController.Step.DrinkCoffee;
 
@@ -113,7 +115,19 @@ public class SliderInteractionHandler : MonoBehaviour
 
         if (enteringSliderMode)
         {
-            activeSliderGrabbable = GetGrabbableForSliderTarget(rightSliderTarget);
+            activeSliderSequence = GetUsableSliderSequence(handController.HeldRight);
+
+            if (activeSliderSequence != null)
+            {
+                activeSliderSequence.Begin();
+                activeSliderTarget = activeSliderSequence.RuntimeTarget;
+            }
+            else
+            {
+                activeSliderTarget = GetSliderTarget(handController.HeldRight);
+            }
+
+            activeSliderGrabbable = GetGrabbableForSliderTarget(activeSliderTarget);
 
             completedSliderActions = 0;
             sliderCompleted = false;
@@ -121,7 +135,7 @@ public class SliderInteractionHandler : MonoBehaviour
 
             playerController.SetPlayerState(Player.PlayerMode.SliderInteraction);
 
-            MoveHeldObjectsToSliderHands(rightSliderTarget);
+            MoveHeldObjectsToSliderHands(activeSliderTarget);
         }
 
         bool showSlider = !sliderCompleted && sliderReady && !movingToSliderHands;
@@ -135,10 +149,10 @@ public class SliderInteractionHandler : MonoBehaviour
         sliderController.TargetTransformReached -= OnSliderTargetReached;
         sliderController.TargetTransformReached += OnSliderTargetReached;
 
-        sliderController.SetTarget(rightSliderTarget);
+        sliderController.SetTarget(activeSliderTarget);
 
-        if (rightSliderTarget.Representation == SliderTarget.SliderRepresentation._3D)
-            sliderController.FollowWorldTarget(rightSliderTarget.SliderAnchor);
+        if (activeSliderTarget.Representation == SliderTarget.SliderRepresentation._3D)
+            sliderController.FollowWorldTarget(activeSliderTarget.SliderAnchor);
 
         sliderController.FollowObjectOnScreen(handController.SliderHoldRight, playerCamera, new Vector2(120f, 0f));
 
@@ -168,15 +182,13 @@ public class SliderInteractionHandler : MonoBehaviour
     {
         Debug.Log("2. Completing slider action");
 
-        Grabbable grabbable = activeSliderGrabbable;
+        if (activeSliderSequence != null && activeSliderSequence.HasNext)
+        {
+            StartCoroutine(PrepareNextPlannedAction());
+            return;
+        }
 
-        Debug.Log(
-        $"CompleteSliderAction: grabbable={grabbable}, " +
-        $"multiple={grabbable?.HasInteractableMoreAction}, " +
-        $"completed={completedSliderActions}, " +
-        $"count={grabbable?.ActionCount}, " +
-        $"pointerHeld={sliderController?.IsPointerHeld}"
-    );
+        Grabbable grabbable = activeSliderGrabbable;
 
         if (grabbable == null)
         {
@@ -298,7 +310,7 @@ public class SliderInteractionHandler : MonoBehaviour
         if (sliderController != null)
             sliderController.SetAutomaticResetEnabled(true);
 
-        SliderTarget currentTarget = GetSliderTarget(handController.HeldRight);
+        SliderTarget currentTarget = activeSliderTarget != null ? activeSliderTarget : GetSliderTarget(handController.HeldRight);
 
         bool isPositionSlider = currentTarget != null && currentTarget.Property == SliderTarget.TransformProperty.Position;
 
@@ -331,6 +343,10 @@ public class SliderInteractionHandler : MonoBehaviour
         sliderController?.SetVisible(false);
 
         MoveHeldObjectsBackToNormalHands();
+
+        activeSliderSequence = null;
+        activeSliderTarget = null;
+        activeSliderGrabbable = null;
     }
     private void MoveHeldObjectsToSliderHands(SliderTarget sliderTarget)
     {
@@ -515,8 +531,85 @@ public class SliderInteractionHandler : MonoBehaviour
 
     private bool ShouldLeaveAtSliderPosition()
     {
-        SliderTarget target = GetSliderTarget(handController.HeldRight);
+        SliderTarget target = activeSliderTarget != null ? activeSliderTarget : GetSliderTarget(handController.HeldRight);
 
         return target != null && target.CompletionMode == SliderTarget.CompletionBehavior.LeaveAtSliderPosition;
+    }
+
+    private SliderActionSequence GetUsableSliderSequence(GameObject obj)
+    {
+        if (obj == null) 
+            return null;
+
+        SliderActionSequence sequence = obj.GetComponentInParent<SliderActionSequence>();
+
+        if (sequence == null) 
+            return null;
+
+        if (sequenceController == null)
+            return null;
+
+        if (!sequence.IsActiveFor(sequenceController.CurrentStepId))
+            return null;
+
+        return sequence.IsValid ? sequence : null;
+    }
+
+    private SliderTarget GetInteractionTarget(GameObject obj)
+    {
+        SliderActionSequence sequence = GetUsableSliderSequence(obj);
+
+        if (sequence != null)
+            return sequence.RuntimeTarget;
+
+        return GetSliderTarget(obj);
+    }
+
+    private IEnumerator PrepareNextPlannedAction()
+    {
+        restoringBetweenSliderActions = true;
+        sliderReady = false;
+
+        while (sliderController != null && sliderController.IsPointerHeld)
+        {
+            yield return null;
+        }
+
+        if (activeSliderSequence.DelayBetweenActions > 0f)
+        {
+            yield return new WaitForSeconds(activeSliderSequence.DelayBetweenActions);
+        }
+
+        sliderController.ClearTarget();
+        sliderController.ResetTimedProgress();
+        sliderController.SetVisible(false);
+
+        activeSliderSequence.Advance();
+
+        activeSliderTarget = activeSliderSequence.RuntimeTarget;
+
+        if (activeSliderTarget == null)
+        {
+            FinishSliderInteraction();
+            yield break;
+        }
+
+        sliderController.SetAutomaticResetEnabled(false);
+        sliderController.SetTarget(activeSliderTarget);
+
+        if (activeSliderTarget.Representation == SliderTarget.SliderRepresentation._3D)
+        {
+            sliderController.FollowWorldTarget(activeSliderTarget.SliderAnchor);
+        }
+        else
+        {
+            sliderController.FollowObjectOnScreen(activeSliderTarget.transform, playerCamera, new Vector2(120f, 0f));
+        }
+
+        restoringBetweenSliderActions = false;
+        sliderReady = true;
+        completingSliderAction = false;
+
+        sliderController.SetVisible(true);
     }
 }

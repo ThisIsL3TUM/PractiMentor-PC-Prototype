@@ -47,6 +47,7 @@ public class InteractionSequenceController : MonoBehaviour
 
     private IInteractionSequence activeSequence;
 
+    public string CurrentStepId => activeSequence != null ? activeSequence.CurrentStepId : string.Empty;
     private void OnEnable()
     {
         SubscribeToHandController();
